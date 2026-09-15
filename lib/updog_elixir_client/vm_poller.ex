@@ -3,7 +3,7 @@ defmodule UpdogElixirClient.VmPoller do
   Attaches to BEAM VM telemetry events and sends metrics to Updog.
   """
 
-  alias UpdogElixirClient.Collector
+  alias UpdogElixirClient.{Collector, Config}
 
   @vm_events [
     [:vm, :memory],
@@ -16,7 +16,7 @@ defmodule UpdogElixirClient.VmPoller do
   end
 
   def handle_vm_event([:vm, :memory], measurements, _metadata, _config) do
-    hostname = get_hostname()
+    hostname = Config.hostname()
 
     Enum.each(measurements, fn {key, value} ->
       Collector.push_metric(%{
@@ -29,7 +29,7 @@ defmodule UpdogElixirClient.VmPoller do
   end
 
   def handle_vm_event([:vm, :total_run_queue_lengths], measurements, _metadata, _config) do
-    hostname = get_hostname()
+    hostname = Config.hostname()
 
     Enum.each(measurements, fn {key, value} ->
       Collector.push_metric(%{
@@ -42,7 +42,7 @@ defmodule UpdogElixirClient.VmPoller do
   end
 
   def handle_vm_event([:vm, :system_counts], measurements, _metadata, _config) do
-    hostname = get_hostname()
+    hostname = Config.hostname()
 
     Enum.each(measurements, fn {key, value} ->
       Collector.push_metric(%{
@@ -52,10 +52,5 @@ defmodule UpdogElixirClient.VmPoller do
         tags: %{}
       })
     end)
-  end
-
-  defp get_hostname do
-    {:ok, name} = :inet.gethostname()
-    to_string(name)
   end
 end

@@ -17,7 +17,7 @@ defmodule UpdogElixirClient.Notice do
       context: Context.get(),
       request: Keyword.get(opts, :request, %{}),
       environment: Config.environment(),
-      hostname: hostname(),
+      hostname: Config.hostname(),
       fingerprint: Keyword.get(opts, :fingerprint),
       service: Config.service(),
       release: Config.release(),
@@ -40,7 +40,7 @@ defmodule UpdogElixirClient.Notice do
       context: Context.get(),
       request: Keyword.get(opts, :request, %{}),
       environment: Config.environment(),
-      hostname: hostname(),
+      hostname: Config.hostname(),
       fingerprint: Keyword.get(opts, :fingerprint),
       service: Config.service(),
       release: Config.release(),
@@ -59,9 +59,4 @@ defmodule UpdogElixirClient.Notice do
   end
 
   defp format_error_message(_kind, reason), do: inspect(reason)
-
-  defp hostname do
-    {:ok, name} = :inet.gethostname()
-    to_string(name)
-  end
 end

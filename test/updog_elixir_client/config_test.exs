@@ -9,6 +9,7 @@ defmodule UpdogElixirClient.ConfigTest do
       api_key: Application.get_env(:updog_elixir_client, :api_key),
       endpoint: Application.get_env(:updog_elixir_client, :endpoint),
       environment: Application.get_env(:updog_elixir_client, :environment),
+      hostname: Application.get_env(:updog_elixir_client, :hostname),
       sample_rate: Application.get_env(:updog_elixir_client, :sample_rate)
     }
 
@@ -51,6 +52,11 @@ defmodule UpdogElixirClient.ConfigTest do
       Application.delete_env(:updog_elixir_client, :ecto_repos)
       assert Config.ecto_repos() == []
     end
+
+    test "hostname defaults to the local system hostname" do
+      Application.delete_env(:updog_elixir_client, :hostname)
+      assert Config.hostname() != ""
+    end
   end
 
   describe "custom values" do
@@ -72,6 +78,16 @@ defmodule UpdogElixirClient.ConfigTest do
     test "reads configured sample_rate" do
       Application.put_env(:updog_elixir_client, :sample_rate, 0.5)
       assert Config.sample_rate() == 0.5
+    end
+
+    test "reads configured hostname" do
+      Application.put_env(:updog_elixir_client, :hostname, "app-01")
+      assert Config.hostname() == "app-01"
+    end
+
+    test "falls back to the local system hostname for a blank hostname" do
+      Application.put_env(:updog_elixir_client, :hostname, "  ")
+      assert Config.hostname() != ""
     end
   end
 

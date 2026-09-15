@@ -6,6 +6,18 @@ defmodule UpdogElixirClient.NoticeTest do
   setup do
     Context.clear()
     Breadcrumbs.clear()
+
+    original_hostname = Application.get_env(:updog_elixir_client, :hostname)
+    Application.put_env(:updog_elixir_client, :hostname, "app-01")
+
+    on_exit(fn ->
+      if original_hostname == nil do
+        Application.delete_env(:updog_elixir_client, :hostname)
+      else
+        Application.put_env(:updog_elixir_client, :hostname, original_hostname)
+      end
+    end)
+
     :ok
   end
 
@@ -16,7 +28,7 @@ defmodule UpdogElixirClient.NoticeTest do
 
       assert notice.error_class == "RuntimeError"
       assert notice.message == "something went wrong"
-      assert is_binary(notice.hostname)
+      assert notice.hostname == "app-01"
       assert notice.environment == "dev"
       assert notice.stacktrace == []
       assert notice.context == %{}

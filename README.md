@@ -9,7 +9,9 @@ Add to your `mix.exs`:
 ```elixir
 def deps do
   [
-    {:updog_elixir_client, git: "https://github.com/your-org/updog_elixir_client.git"}
+    {:updog_elixir_client,
+     git: "https://github.com/wuzupdog/updog_elixir_client.git",
+     tag: "v0.2.1"}
   ]
 end
 ```
@@ -24,6 +26,7 @@ config :updog_elixir_client,
   environment: "production",
   service: "checkout-api",
   release: System.get_env("RELEASE_VERSION"),
+  hostname: System.get_env("UPDOG_HOSTNAME"),
   sample_rate: 1.0,
   ecto_repos: [[:my_app, :repo]]
 ```
@@ -35,6 +38,7 @@ config :updog_elixir_client,
 | `environment` | `"dev"` | Environment name (e.g. `"production"`) |
 | `service` | `""` | Logical service name attached to every record |
 | `release` | `""` | Release/version attached to every record |
+| `hostname` | system hostname | Hostname attached to every record; useful for overriding container-generated names |
 | `sample_rate` | `1.0` | Trace sampling rate (`0.0` to `1.0`) |
 | `ecto_repos` | `[]` | List of telemetry event prefixes for your Ecto repos |
 

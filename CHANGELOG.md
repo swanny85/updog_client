@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Add a global `hostname` configuration option with the local system hostname as the fallback.
+
 ## 0.2.0
 
 - Make public capture calls non-blocking through a bounded supervised in-memory queue.

@@ -174,7 +174,7 @@ defmodule UpdogElixirClient.Collector do
     |> put_default(:service, Config.service())
     |> put_default(:environment, Config.environment())
     |> put_default(:release, Config.release())
-    |> put_default(:hostname, hostname())
+    |> put_default(:hostname, Config.hostname())
     |> put_default(:sdk_name, "updog_elixir_client")
     |> put_default(:sdk_version, sdk_version())
   end
@@ -424,13 +424,6 @@ defmodule UpdogElixirClient.Collector do
 
   defp schedule_flush, do: Process.send_after(self(), :flush, Config.flush_interval())
   defp now, do: DateTime.utc_now() |> DateTime.to_iso8601()
-
-  defp hostname do
-    case :inet.gethostname() do
-      {:ok, name} -> to_string(name)
-      _ -> ""
-    end
-  end
 
   defp sdk_version do
     case Application.spec(:updog_elixir_client, :vsn) do

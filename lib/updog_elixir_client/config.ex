@@ -18,6 +18,14 @@ defmodule UpdogElixirClient.Config do
   def ecto_repos, do: Application.get_env(:updog_elixir_client, :ecto_repos, [])
   def service, do: Application.get_env(:updog_elixir_client, :service, "")
   def release, do: Application.get_env(:updog_elixir_client, :release, "")
+
+  def hostname do
+    case Application.get_env(:updog_elixir_client, :hostname) do
+      value when is_binary(value) -> configured_hostname(value)
+      _ -> system_hostname()
+    end
+  end
+
   def flush_interval, do: Application.get_env(:updog_elixir_client, :flush_interval, 5_000)
   def max_queue_records, do: Application.get_env(:updog_elixir_client, :max_queue_records, 2_048)
   def max_queue_bytes, do: Application.get_env(:updog_elixir_client, :max_queue_bytes, 8_388_608)
@@ -32,4 +40,18 @@ defmodule UpdogElixirClient.Config do
   def metrics_url, do: "#{endpoint()}/api/v1/metrics"
   def logs_url, do: "#{endpoint()}/api/v1/logs"
   def deployments_url, do: "#{endpoint()}/api/v1/deployments"
+
+  defp configured_hostname(value) do
+    case String.trim(value) do
+      "" -> system_hostname()
+      hostname -> hostname
+    end
+  end
+
+  defp system_hostname do
+    case :inet.gethostname() do
+      {:ok, name} -> to_string(name)
+      _ -> ""
+    end
+  end
 end
